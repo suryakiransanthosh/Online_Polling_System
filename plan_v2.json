@@ -1,0 +1,262 @@
+[
+  {
+    "step": "Read backend pom.xml dependencies and verify backend structure",
+    "sub_steps": [
+      "Read /home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/pom.xml to understand available dependencies.",
+      "Note use of Spring Boot, data-jpa, validation, MySQL, and Java 17.",
+      "Review /home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/resources/application.properties for database configuration.",
+      "Review main entrypoint at /home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/OnlineVotingSystemApplication.java for application setup."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/pom.xml",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/resources/application.properties"
+    ],
+    "description": "This ensures we understand the backend's dependencies, structure, and prerequisites, and confirms setup for MySQL, Spring Boot, and validation frameworks."
+  },
+  {
+    "step": "Implement backend entities, repositories, DTOs, and validation logic",
+    "sub_steps": [
+      "Create Poll entity with JPA annotations and constraints for all fields (title length 5-100, description max 500, expiration date after now, etc).",
+      "Create PollOption entity with JPA annotations and field constraints.",
+      "Create Vote entity with required relationships and unique constraints for duplicate vote prevention (username+poll or ip+poll for anonymous).",
+      "Implement Data Transfer Objects (DTOs) for poll creation and voting, with Bean Validation annotations.",
+      "Map entity relationships: Poll <-> PollOption (OneToMany), PollOption <-> Poll (ManyToOne), Poll <-> Vote (OneToMany).",
+      "Create JPA repositories for Poll, PollOption, and Vote.",
+      "Add field-level and cross-field validations for Poll creation (min 2 options, future expiration, etc)."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/model/Poll.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/model/PollOption.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/model/Vote.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/repository/PollRepository.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/repository/PollOptionRepository.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/repository/VoteRepository.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/dto/PollCreateRequest.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/dto/PollVoteRequest.java"
+    ],
+    "files_to_edit": [],
+    "description": "Defines the data model, validation, and persistence for polls, options, and votes as per the requirements. Supports all test cases regarding entity validation and database setup."
+  },
+  {
+    "step": "Implement backend service layer, business logic, and voting rules",
+    "sub_steps": [
+      "Create PollService with methods for createPoll, getPublicPolls(page,size), getPollDetails, castVote, and getPollResults.",
+      "Add validation and business logic: prevent double-voting, check for poll expiration, enforce option-poll mapping, handle anonymous voting vs authenticated, etc.",
+      "Handle updating vote counts atomically.",
+      "Integrate with the repository layer.",
+      "Provide service-side error handling and custom exceptions for 400/403/404 scenarios."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/service/PollService.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/exception/ResourceNotFoundException.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/exception/DuplicateVoteException.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/exception/ValidationException.java"
+    ],
+    "files_to_edit": [],
+    "description": "Centralizes business logic for polling and voting operations, including prevention of duplicate votes, option validation, and handling of poll status. Supports core voting and result logic for related test cases."
+  },
+  {
+    "step": "Develop backend controllers (REST endpoints) with pagination and error handling",
+    "sub_steps": [
+      "Create PollController annotated with @RestController, mapping endpoints under /api/polls.",
+      "Implement endpoints: POST /api/polls (poll creation), GET /api/polls/public (public poll listing), GET /api/polls/{pollId} (poll details), POST /api/polls/{pollId}/vote (vote submission), GET /api/polls/{pollId}/results (poll results).",
+      "Add pagination handling for GET /api/polls/public via page and size parameters.",
+      "Return appropriate HTTP status codes (201, 200, 400, 403, 404) and error messages per requirements.",
+      "Implement proper response DTOs for poll results (including option vote percentages and totals).",
+      "Add global exception handler for validation and business exceptions.",
+      "Implement CORS configuration to allow requests from frontend (http://localhost:3000 or all origins for local development)."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/controller/PollController.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/dto/PollResponse.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/dto/PollResultsResponse.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/exception/GlobalExceptionHandler.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/main/java/com/examly/springapp/config/CorsConfig.java"
+    ],
+    "files_to_edit": [],
+    "description": "Exposes REST endpoints as required by the question, with complete error handling, correct HTTP codes, and support for React frontend integration. Supports test cases for API interaction."
+  },
+  {
+    "step": "Implement and map all required backend JUnit test cases",
+    "sub_steps": [
+      "Create/modify JUnit test classes in /springapp/src/test/java/com/examly/springapp for all entities, services, controllers.",
+      "Implement the following tests as specified in provided JSON:",
+      "- testPollModelValidation: Validate entity annotations and business rules for Poll.",
+      "- testCreatePollSuccess: POST /api/polls with valid data, assert 201 and correct poll/state.",
+      "- testCreatePollValidationFailure: POST /api/polls with invalid data (title missing/short, past expiration, <2 options), expect 400.",
+      "- testGetPublicPolls: Create public/private polls, GET /api/polls/public, assert only public visible, test pagination.",
+      "- testGetPollDetails: GET /api/polls/{id}, assert details and 404 for missing.",
+      "- testCastVoteSuccess: POST vote for poll/option, assert 200, increment vote count.",
+      "- testPreventDuplicateVoting: Submit duplicate votes (username or ip), assert 403.",
+      "- testGetPollResults: GET /api/polls/{id}/results, assert correct counts/percentages.",
+      "Use mocks, test slices (e.g., @WebMvcTest, @DataJpaTest), and HttpServletRequest mocking as appropriate.",
+      "Map test cases to corresponding source files for coverage.",
+      "Do NOT call cleanup() manually in any tests."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/test/java/com/examly/springapp/model/PollTest.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/test/java/com/examly/springapp/controller/PollControllerTest.java",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/springapp/src/test/java/com/examly/springapp/service/PollServiceTest.java"
+    ],
+    "files_to_edit": [],
+    "description": "Implements ALL backend JUnit tests as described in the Test Cases JSON, covering model validation, endpoint responses, and business logic. Ensures backend is robust and meets requirements."
+  },
+  {
+    "step": "Compile and run backend (Spring Boot) code and tests",
+    "sub_steps": [
+      "Run 'mvn clean compile -q -Dspring.main.banner-mode=off' to compile the backend code.",
+      "Run 'mvn test -q -Dspring.main.banner-mode=off' to execute all backend tests.",
+      "Run 'mvn clean install -q -Dspring.main.banner-mode=off' for complete backend build."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [],
+    "description": "Compiles and verifies the backend codebase to detect and resolve build or test errors before proceeding to frontend implementation."
+  },
+  {
+    "step": "Read frontend package.json and review boilerplate structure",
+    "sub_steps": [
+      "Read /home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/package.json for dependencies.",
+      "Review /home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/ for component and app organization.",
+      "Understand where components, test files, utils, and pages will reside."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/package.json"
+    ],
+    "description": "Familiarizes with frontend dependencies, ensuring compatibility with planned features, API calls (Axios or Fetch), and React Router."
+  },
+  {
+    "step": "Create frontend utilities, constants, and basic CSS variables",
+    "sub_steps": [
+      "Create /utils/api.js for all backend API calls (using fetch or axios).",
+      "Create /utils/constants.js for shared config (e.g., API base URL).",
+      "In App.css, define the prescribed CSS variables for accent, text, border, spacing, and implement modern design classes (.btn-primary, .btn-outline, .error, etc)."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/utils/api.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/utils/constants.js"
+    ],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/App.css"
+    ],
+    "description": "Sets up API helpers and styling foundation for all components and pages. Ensures visual consistency and centralizes backend integration."
+  },
+  {
+    "step": "Implement PollForm component with required fields and side-by-side test file",
+    "sub_steps": [
+      "Create PollForm.js under /components/ with fields for title, description, expiration date, public/private and anonymous toggles, and dynamic poll options (add/remove, 2-10).",
+      "Implement all validations as per requirements (title length, min 2 options, expiration > now, option text length).",
+      "On submit, POST to backend API, display errors, and redirect to PollDetail on success.",
+      "Wrap form in centered container with styling per guidelines.",
+      "Create PollForm.test.js implementing:",
+      "  - testPollFormRendering",
+      "  - testPollFormValidation",
+      "  - testPollFormSubmission",
+      "Mock API calls and test UI validation/error/submit/redirection.",
+      "No manual cleanup() in tests."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollForm.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollForm.test.js"
+    ],
+    "files_to_edit": [],
+    "description": "Creates poll creation interface with real-time validation and test coverage for rendering, edge cases, and submission logic."
+  },
+  {
+    "step": "Implement PollList component and side-by-side test file with pagination",
+    "sub_steps": [
+      "Create PollList.js under /components/, displaying public polls (title, creation date, expiration).",
+      "Implement pagination controls with page/size from backend.",
+      "Empty state handling and loading indicators.",
+      "On poll click, navigate to PollDetail page.",
+      "Style according to provided design guidelines.",
+      "Create PollList.test.js implementing:",
+      "  - testPollListRendering (mock API, test content and pagination)",
+      "No manual cleanup() in tests."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollList.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollList.test.js"
+    ],
+    "files_to_edit": [],
+    "description": "Renders the home page list of polls with test coverage for listing and pagination."
+  },
+  {
+    "step": "Implement PollDetail component and side-by-side test file for viewing/voting/results",
+    "sub_steps": [
+      "Create PollDetail.js under /components/.",
+      "Fetch poll details (title, desc, creator, date, options).",
+      "Render voting interface with options (radio), disable if already voted or expired.",
+      "On vote submit, POST to backend; show updated results on success.",
+      "Display results (counts, percentage, progress bars).",
+      "Handle edge cases (already voted, expired, poll not found).",
+      "Style as per guidelines.",
+      "Create PollDetail.test.js implementing:",
+      "  - testPollDetailRendering",
+      "  - testVotingProcess",
+      "  - testResultsDisplay",
+      "Mock API responses for all polling and voting interactions.",
+      "No manual cleanup() in tests."
+    ],
+    "files_to_add": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollDetail.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollDetail.test.js"
+    ],
+    "files_to_edit": [],
+    "description": "Implements the core poll interaction interface with rendering, voting, and results, along with test coverage for all cases."
+  },
+  {
+    "step": "Configure React Router and build page components with routing",
+    "sub_steps": [
+      "Set up routing in App.js with routes: / (Home/PollList), /polls/create (PollForm), /polls/:pollId (PollDetail).",
+      "Use BrowserRouter, Routes, and Route from react-router-dom.",
+      "Ensure navigation/redirects (e.g., after poll creation).",
+      "Add and style navigation as per design guidelines.",
+      "No separate nav bar required per requirements, but basic navigation links if needed.",
+      "No new page-level files needed, all pages via App.js and components."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/App.js"
+    ],
+    "description": "Enables SPA navigation for poll creation, listing, and details with modern routing patterns."
+  },
+  {
+    "step": "Implement and map all required frontend test cases",
+    "sub_steps": [
+      "All test files already created in steps above, now ensure all below test cases are covered and that each test is defined with described behavior:",
+      "- testPollFormRendering (render fields, add/remove options, initial state)",
+      "- testPollFormValidation (form field validation/errors, submit block)",
+      "- testPollFormSubmission (API mock, valid submit, redirect)",
+      "- testPollListRendering (API mock, display, pagination)",
+      "- testPollDetailRendering (poll detail rendering)",
+      "- testVotingProcess (select/submit, API mock, show results)",
+      "- testResultsDisplay (mock results API, progress, total votes)",
+      "- testRouting (router config, navigation, parameter handling, component rendering)",
+      "Use React Testing Library, jest.fn(), global.fetch mocks, and proper testID selectors (no ambiguous selectors, no manual cleanup).",
+      "Map tests to their relevant component files."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollForm.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollList.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/components/PollDetail.test.js",
+      "/home/coder/project/workspace/question_generation_service/solutions/36794475-a0b7-4157-b5eb-8ac96507288a/reactapp/src/App.test.js"
+    ],
+    "description": "Ensures 100% test coverage for the frontend as per provided test case specifications, matching exact required behaviors, selectors, error handling, and API integration. No extra tests."
+  },
+  {
+    "step": "Install, lint, build, and test React frontend",
+    "sub_steps": [
+      "Run 'npm install' in /reactapp to install all dependencies.",
+      "Run 'npm run build' to check for build errors.",
+      "Run 'npx eslint src/ --fix' to autofix any code issues.",
+      "Run 'npm run test:ci' to execute Jest tests and verify correct behavior.",
+      "Do NOT use any other commands (e.g., npm start or other test runners)."
+    ],
+    "files_to_add": [],
+    "files_to_edit": [],
+    "description": "Compiles and verifies the frontend React code, lints for code quality, and runs all specified Jest tests for confidence in implementation."
+  }
+]
